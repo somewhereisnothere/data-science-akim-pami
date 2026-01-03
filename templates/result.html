@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hasil Prediksi - Obesitas Predictor</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="container">
+        <header class="header">
+            <div class="logo">
+                <i class="fas fa-weight-scale"></i>
+                <h1>Hasil Prediksi</h1>
+            </div>
+            <a href="/" class="btn-back">
+                <i class="fas fa-arrow-left"></i> Kembali
+            </a>
+        </header>
+
+        <main class="main-content">
+            <div class="result-container">
+                <div class="result-header">
+                    <h2><i class="fas fa-chart-pie"></i> Status Berat Badan Anda</h2>
+                    <div class="bmi-value">
+                        BMI: <span class="bmi-number">{{ result.bmi }}</span>
+                    </div>
+                </div>
+
+                <div class="result-card">
+                    <!-- PERBAIKAN: Menggunakan css_class dari backend -->
+                    <div class="result-category {{ result.css_class }}">
+                        <h3>{{ result.kategori }}</h3>
+                        <p>{{ result.deskripsi }}</p>
+                    </div>
+
+                    <div class="input-summary">
+                        <h4><i class="fas fa-user-circle"></i> Data Input</h4>
+                        <div class="summary-grid">
+                            <div class="summary-item">
+                                <span>Jenis Kelamin</span>
+                                <strong>{{ result.input_data.jenis_kelamin }}</strong>
+                            </div>
+                            <div class="summary-item">
+                                <span>Tinggi Badan</span>
+                                <strong>{{ result.input_data.tinggi_badan }} cm</strong>
+                            </div>
+                            <div class="summary-item">
+                                <span>Berat Badan</span>
+                                <strong>{{ result.input_data.berat_badan }} kg</strong>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="probability-section">
+                        <h4><i class="fas fa-chart-line"></i> Probabilitas Kategori</h4>
+                        <div class="probability-bars">
+                            <!-- PERBAIKAN: Menggunakan struktur prob_data -->
+                            {% for category, prob_data in result.probabilitas.items() %}
+                            <div class="probability-item">
+                                <div class="prob-category">{{ category }}</div>
+                                <div class="prob-bar-container">
+                                    <!-- PERBAIKAN: value sudah numerik, tidak perlu split -->
+                                    <div class="prob-bar" style="width: {{ prob_data.value }}%;"></div>
+                                    <span class="prob-value">{{ prob_data.label }}</span>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+
+                    <div class="recommendation">
+                        <h4><i class="fas fa-heartbeat"></i> Rekomendasi</h4>
+                        <!-- PERBAIKAN: Menggunakan rekomendasi dari backend -->
+                        <p>{{ result.rekomendasi }}</p>
+                        
+                        <div class="additional-tips">
+                            <h5><i class="fas fa-lightbulb"></i> Tips Umum:</h5>
+                            <ul>
+                                <li>Minum air putih minimal 8 gelas per hari</li>
+                                <li>Konsumsi buah dan sayur setiap hari</li>
+                                <li>Lakukan olahraga ringan 30 menit sehari</li>
+                                <li>Cukup tidur 7-8 jam per hari</li>
+                                <li>Hindari makanan tinggi gula dan lemak jenuh</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <div class="bmi-explanation">
+                        <h4><i class="fas fa-info-circle"></i> Penjelasan BMI</h4>
+                        <p>Body Mass Index (BMI) atau Indeks Massa Tubuh adalah pengukuran standar yang digunakan untuk menentukan apakah berat badan seseorang sehat atau tidak. Rumusnya adalah:</p>
+                        <div class="bmi-formula">
+                            <strong>BMI = Berat Badan (kg) / (Tinggi Badan (m))²</strong>
+                        </div>
+                        <p>BMI Anda: <strong>{{ result.bmi }}</strong></p>
+                    </div>
+
+                    <div class="action-buttons">
+                        <a href="/" class="btn-new">
+                            <i class="fas fa-redo"></i> Prediksi Baru
+                        </a>
+                        <button class="btn-print" onclick="window.print()">
+                            <i class="fas fa-print"></i> Cetak Hasil
+                        </button>
+                        <button class="btn-share" onclick="shareResult()">
+                            <i class="fas fa-share-alt"></i> Bagikan
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <footer class="footer">
+            <p>© 2026 Ichwanul Hakim-Fahmi Faruq | Hasil prediksi bersifat informatif, konsultasikan dengan profesional kesehatan</p>
+            <p class="footer-note">
+                <i class="fas fa-exclamation-triangle"></i> 
+                Hasil ini berdasarkan perhitungan statistik. Untuk diagnosis medis yang akurat, harap konsultasi dengan dokter atau ahli gizi.
+            </p>
+        </footer>
+    </div>
+
+    <script>
+        // Fungsi untuk membagikan hasil
+        function shareResult() {
+            if (navigator.share) {
+                navigator.share({
+                    title: 'Hasil Prediksi BMI Saya',
+                    text: `BMI saya: {{ result.bmi }} - Kategori: {{ result.kategori }}`,
+                    url: window.location.href,
+                })
+                .then(() => console.log('Berhasil dibagikan'))
+                .catch((error) => console.log('Error sharing:', error));
+            } else {
+                // Fallback untuk browser yang tidak support Web Share API
+                const text = `BMI saya: {{ result.bmi }}\nKategori: {{ result.kategori }}\nKunjungi: ${window.location.href}`;
+                navigator.clipboard.writeText(text)
+                    .then(() => alert('Hasil berhasil disalin ke clipboard!'))
+                    .catch(err => alert('Gagal menyalin: ' + err));
+            }
+        }
+
+        // Animasi untuk progress bars
+        document.addEventListener('DOMContentLoaded', function() {
+            const probBars = document.querySelectorAll('.prob-bar');
+            probBars.forEach(bar => {
+                const width = bar.style.width;
+                bar.style.width = '0%';
+                setTimeout(() => {
+                    bar.style.width = width;
+                }, 300);
+            });
+        });
+
+        // Fungsi untuk menyimpan hasil
+        function saveResult() {
+            const resultData = {
+                bmi: "{{ result.bmi }}",
+                kategori: "{{ result.kategori }}",
+                timestamp: new Date().toISOString()
+            };
+            
+            localStorage.setItem('lastPrediction', JSON.stringify(resultData));
+            alert('Hasil berhasil disimpan!');
+        }
+    </script>
+</body>
+</html>

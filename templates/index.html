@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Obesitas Predictor - Prediksi Status Berat Badan</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="container">
+        <header class="header">
+            <div class="logo">
+                <i class="fas fa-weight-scale"></i>
+                <h1>Obesitas Predictor</h1>
+            </div>
+            <p class="subtitle">Sistem Prediksi Status Berat Badan Berdasarkan BMI</p>
+        </header>
+
+        {% if error %}
+        <div class="error-alert">
+            <i class="fas fa-exclamation-circle"></i>
+            {{ error }}
+        </div>
+        {% endif %}
+
+        <main class="main-content">
+            <div class="card form-card">
+                <h2><i class="fas fa-calculator"></i> Kalkulator Prediksi Obesitas</h2>
+                <p class="card-description">Masukkan data Anda untuk mengetahui status berat badan berdasarkan perhitungan BMI dan machine learning.</p>
+                
+                <form action="/predict" method="POST" class="prediction-form">
+                    <div class="form-group">
+                        <label for="jenis_kelamin"><i class="fas fa-venus-mars"></i> Jenis Kelamin</label>
+                        <select id="jenis_kelamin" name="jenis_kelamin" required>
+                            <option value="" disabled selected>Pilih jenis kelamin</option>
+                            <option value="Laki laki">Laki-laki</option>
+                            <option value="Perempuan">Perempuan</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="tinggi_badan"><i class="fas fa-ruler-vertical"></i> Tinggi Badan (cm)</label>
+                        <input type="number" id="tinggi_badan" name="tinggi_badan" 
+                               min="100" max="250" step="0.1" 
+                               placeholder="Contoh: 170" required>
+                        <div class="input-hint">Rentang: 100-250 cm</div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="berat_badan"><i class="fas fa-weight-hanging"></i> Berat Badan (kg)</label>
+                        <input type="number" id="berat_badan" name="berat_badan" 
+                               min="30" max="200" step="0.1" 
+                               placeholder="Contoh: 65" required>
+                        <div class="input-hint">Rentang: 30-200 kg</div>
+                    </div>
+
+                    <button type="submit" class="btn-predict">
+                        <i class="fas fa-chart-line"></i> Prediksi Status
+                    </button>
+                </form>
+
+                <div class="info-box">
+                    <h3><i class="fas fa-info-circle"></i> Informasi BMI</h3>
+                    <ul>
+                        <li><span class="bmi-category underweight">Underweight</span>: BMI < 18.5</li>
+                        <li><span class="bmi-category normal">Normal</span>: BMI 18.5-24.9</li>
+                        <li><span class="bmi-category overweight">Overweight</span>: BMI 25-29.9</li>
+                        <li><span class="bmi-category obese1">Obesitas 1</span>: BMI 30-34.9</li>
+                        <li><span class="bmi-category obese2">Obesitas 2</span>: BMI 35-39.9</li>
+                        <li><span class="bmi-category obese3">Obesitas 3</span>: BMI ≥ 40</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="card stats-card">
+                <h2><i class="fas fa-chart-bar"></i> Statistik Model</h2>
+                <div class="stats-grid">
+                    <div class="stat-item">
+                        <div class="stat-value">80.61%</div>
+                        <div class="stat-label">Akurasi Model</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value">489</div>
+                        <div class="stat-label">Data Training</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value">6</div>
+                        <div class="stat-label">Kategori</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value">Decision Tree</div>
+                        <div class="stat-label">Algoritma</div>
+                    </div>
+                </div>
+                
+                <div class="model-info">
+                    <h4><i class="fas fa-brain"></i> Tentang Model</h4>
+                    <p>Model ini menggunakan algoritma Decision Tree Classifier yang telah dilatih dengan 500 data BMI. Model memiliki akurasi 80.61% dalam mengklasifikasikan status berat badan.</p>
+                </div>
+            </div>
+        </main>
+
+        <div class="features-section">
+            <h2><i class="fas fa-star"></i> Fitur Utama</h2>
+            <div class="features-grid">
+                <div class="feature">
+                    <i class="fas fa-bolt"></i>
+                    <h3>Prediksi Cepat</h3>
+                    <p>Hasil prediksi langsung dalam hitungan detik</p>
+                </div>
+                <div class="feature">
+                    <i class="fas fa-chart-bar"></i>
+                    <h3>Analisis Detail</h3>
+                    <p>Probabilitas setiap kategori ditampilkan</p>
+                </div>
+                <div class="feature">
+                    <i class="fas fa-mobile-alt"></i>
+                    <h3>Responsif</h3>
+                    <p>Akses dari desktop atau mobile</p>
+                </div>
+                <div class="feature">
+                    <i class="fas fa-shield-alt"></i>
+                    <h3>Aman & Privasi</h3>
+                    <p>Data tidak disimpan di server</p>
+                </div>
+            </div>
+        </div>
+
+        <footer class="footer">
+            <p>© 2026 Ichwanul Hakim-Fahmi Faruq | Hasil prediksi bersifat informatif, konsultasikan dengan profesional kesehatan</p>
+            <p class="footer-note">
+                <i class="fas fa-exclamation-triangle"></i> 
+                Hasil prediksi bersifat informatif. Konsultasikan dengan dokter untuk diagnosis medis.
+            </p>
+        </footer>
+    </div>
+
+    <script>
+        // Validasi input
+        document.querySelector('.prediction-form').addEventListener('submit', function(e) {
+            const tinggi = document.getElementById('tinggi_badan').value;
+            const berat = document.getElementById('berat_badan').value;
+            
+            if (tinggi && (tinggi < 100 || tinggi > 250)) {
+                alert('Tinggi badan harus antara 100-250 cm');
+                e.preventDefault();
+                return;
+            }
+            
+            if (berat && (berat < 30 || berat > 200)) {
+                alert('Berat badan harus antara 30-200 kg');
+                e.preventDefault();
+                return;
+            }
+            
+            // Tampilkan loading
+            const btn = document.querySelector('.btn-predict');
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Memproses...';
+            btn.disabled = true;
+        });
+
+        // Auto-focus pertama input
+        document.getElementById('jenis_kelamin').focus();
+    </script>
+</body>
+</html>
